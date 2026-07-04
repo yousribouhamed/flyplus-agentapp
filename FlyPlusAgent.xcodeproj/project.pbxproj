@@ -1,0 +1,469 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0C2783ECD7965475C51DE257 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABEEEDD63C8CC308FAB78B66 /* Models.swift */; };
+		0F7BD4B01570E4E2818342EE /* UIComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = D48246CF0F15EBEBE2913292 /* UIComponents.swift */; };
+		131DD0082BB4F57B543D0F6F /* MoverFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03D7E2D40AC33C65A5E89A7A /* MoverFlowView.swift */; };
+		1389EEBC77FA6D50C69C6F44 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5908CF62547E7A6327210E20 /* RootView.swift */; };
+		15A0F76411E6F083FA98BEB0 /* SearchModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29261F42012E341C02C475D2 /* SearchModels.swift */; };
+		1B780B6B34B7FCBBAEEDEFF3 /* incident-burger.webp in Resources */ = {isa = PBXBuildFile; fileRef = 4DAD60C643A434B855D70B1A /* incident-burger.webp */; };
+		2696512DDCFE263925D0CB37 /* GlobalSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A47A05D2E49ED135FB72CDE2 /* GlobalSearchView.swift */; };
+		2A5F66AE591F284275A933FB /* CheckInFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5D445E90959E0F1779C0F1B /* CheckInFlowView.swift */; };
+		4AB107D7548A65BFAA516E75 /* InstrumentSans-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B68F483BED32662AFC106134 /* InstrumentSans-Variable.ttf */; };
+		60E3AFE714763691BFE43393 /* FlyPlusBranding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D6ACDBBB0E181E7B954E9E8 /* FlyPlusBranding.swift */; };
+		675437364DC780B3D79DC9C5 /* DrawerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABAAE139CD994EFF1F3797AD /* DrawerView.swift */; };
+		68E70B630EC1FD93665FEA86 /* AuthFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0026AEDB219B95C36033598 /* AuthFlowView.swift */; };
+		6E74249A8327D11BD0BCEC30 /* incident-pizza.png in Resources */ = {isa = PBXBuildFile; fileRef = DF1DC42BCD06903FF10FB70F /* incident-pizza.png */; };
+		75BCB322011C2F748E28CAD1 /* HelpCenterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EBCC20E666B8B50E7EA0F99 /* HelpCenterView.swift */; };
+		7AFA7F9C1B8FB98795076309 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6936C996E711A52D580729C7 /* Assets.xcassets */; };
+		7E50EF4A82BF4E320F18627A /* ActiveTaskCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B325A6F7A51DE947E0DF9069 /* ActiveTaskCard.swift */; };
+		8992A908D45C54AAE897275C /* FlyPlusAgentApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9884C3A755E70BEDB1D9D75F /* FlyPlusAgentApp.swift */; };
+		8B4DF6D817C424EC8E2D4CAF /* IncidentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A978A3EA3004E310D36C51A /* IncidentsView.swift */; };
+		9412B7BFB27E4F7C1B74122A /* InstrumentSans-Italic-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9C0886402D59DF2F4321E62D /* InstrumentSans-Italic-Variable.ttf */; };
+		9A45EDE8491E1DFAA6F84E28 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15C160D72A366D75EB492AAE /* Theme.swift */; };
+		9BE20BC73CCD45475E4A4582 /* DriverFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543142EE0A7BE53EE1D01631 /* DriverFlowView.swift */; };
+		A4C121488BC701DABAD4E311 /* CheckoutFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C083D44E1DCE779307CA5EF7 /* CheckoutFlowView.swift */; };
+		A853E6DF3C430C4AE79A1A40 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7DD18593CE6C7B96F11D733 /* ProfileView.swift */; };
+		B6316639CF13777C980F8F76 /* AuthModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7115A3D146CE8C3DE3DDE913 /* AuthModel.swift */; };
+		BC7FDB2E7E8835BE9A617216 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 340D6B789CC643E40D4E99F5 /* HomeView.swift */; };
+		DE1D8CCD7C50DC54DC17EFEC /* incident-mac-2.webp in Resources */ = {isa = PBXBuildFile; fileRef = A192B7FEAB4E800D03AE3FCE /* incident-mac-2.webp */; };
+		E2C62A3BAD28C26B759ADDE8 /* incident-mac.webp in Resources */ = {isa = PBXBuildFile; fileRef = 8825FD89ED1D88D97CFF792D /* incident-mac.webp */; };
+		FC80DF72B11A5991FF08C188 /* ServiceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84356B883FC0161AF146C8F8 /* ServiceCard.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		03D7E2D40AC33C65A5E89A7A /* MoverFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoverFlowView.swift; sourceTree = "<group>"; };
+		15C160D72A366D75EB492AAE /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		29261F42012E341C02C475D2 /* SearchModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchModels.swift; sourceTree = "<group>"; };
+		340D6B789CC643E40D4E99F5 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		4DAD60C643A434B855D70B1A /* incident-burger.webp */ = {isa = PBXFileReference; path = "incident-burger.webp"; sourceTree = "<group>"; };
+		4EBCC20E666B8B50E7EA0F99 /* HelpCenterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpCenterView.swift; sourceTree = "<group>"; };
+		543142EE0A7BE53EE1D01631 /* DriverFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriverFlowView.swift; sourceTree = "<group>"; };
+		5908CF62547E7A6327210E20 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		6936C996E711A52D580729C7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		6A978A3EA3004E310D36C51A /* IncidentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncidentsView.swift; sourceTree = "<group>"; };
+		7115A3D146CE8C3DE3DDE913 /* AuthModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthModel.swift; sourceTree = "<group>"; };
+		84356B883FC0161AF146C8F8 /* ServiceCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceCard.swift; sourceTree = "<group>"; };
+		8825FD89ED1D88D97CFF792D /* incident-mac.webp */ = {isa = PBXFileReference; path = "incident-mac.webp"; sourceTree = "<group>"; };
+		9884C3A755E70BEDB1D9D75F /* FlyPlusAgentApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlyPlusAgentApp.swift; sourceTree = "<group>"; };
+		9C0886402D59DF2F4321E62D /* InstrumentSans-Italic-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InstrumentSans-Italic-Variable.ttf"; sourceTree = "<group>"; };
+		9CCD489FFDBA014B0737F4A2 /* FlyPlusAgent.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FlyPlusAgent.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9D6ACDBBB0E181E7B954E9E8 /* FlyPlusBranding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlyPlusBranding.swift; sourceTree = "<group>"; };
+		A192B7FEAB4E800D03AE3FCE /* incident-mac-2.webp */ = {isa = PBXFileReference; path = "incident-mac-2.webp"; sourceTree = "<group>"; };
+		A47A05D2E49ED135FB72CDE2 /* GlobalSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalSearchView.swift; sourceTree = "<group>"; };
+		A7DD18593CE6C7B96F11D733 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		ABAAE139CD994EFF1F3797AD /* DrawerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawerView.swift; sourceTree = "<group>"; };
+		ABEEEDD63C8CC308FAB78B66 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		B325A6F7A51DE947E0DF9069 /* ActiveTaskCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveTaskCard.swift; sourceTree = "<group>"; };
+		B5D445E90959E0F1779C0F1B /* CheckInFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInFlowView.swift; sourceTree = "<group>"; };
+		B68F483BED32662AFC106134 /* InstrumentSans-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InstrumentSans-Variable.ttf"; sourceTree = "<group>"; };
+		C083D44E1DCE779307CA5EF7 /* CheckoutFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckoutFlowView.swift; sourceTree = "<group>"; };
+		D48246CF0F15EBEBE2913292 /* UIComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIComponents.swift; sourceTree = "<group>"; };
+		DF1DC42BCD06903FF10FB70F /* incident-pizza.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "incident-pizza.png"; sourceTree = "<group>"; };
+		F0026AEDB219B95C36033598 /* AuthFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthFlowView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		03198AEB9C2FDCFC7F7A794B = {
+			isa = PBXGroup;
+			children = (
+				6A7660A2E393E48C4752D8C7 /* Sources */,
+				A07564F72EF69977FBFF260A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		225A42EFCCC3BBFE05C993E8 /* Search */ = {
+			isa = PBXGroup;
+			children = (
+				A47A05D2E49ED135FB72CDE2 /* GlobalSearchView.swift */,
+				29261F42012E341C02C475D2 /* SearchModels.swift */,
+			);
+			path = Search;
+			sourceTree = "<group>";
+		};
+		238D1661E98F9E63C9F5B95A /* IncidentMedia */ = {
+			isa = PBXGroup;
+			children = (
+				4DAD60C643A434B855D70B1A /* incident-burger.webp */,
+				A192B7FEAB4E800D03AE3FCE /* incident-mac-2.webp */,
+				8825FD89ED1D88D97CFF792D /* incident-mac.webp */,
+				DF1DC42BCD06903FF10FB70F /* incident-pizza.png */,
+			);
+			path = IncidentMedia;
+			sourceTree = "<group>";
+		};
+		25D3C4D757D66678AFD007DC /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				9C0886402D59DF2F4321E62D /* InstrumentSans-Italic-Variable.ttf */,
+				B68F483BED32662AFC106134 /* InstrumentSans-Variable.ttf */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		6A7660A2E393E48C4752D8C7 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				EBCDF1088D8264B9F6494B63 /* Auth */,
+				B54690C4D0F6E7731D59ECDD /* Components */,
+				25D3C4D757D66678AFD007DC /* Fonts */,
+				238D1661E98F9E63C9F5B95A /* IncidentMedia */,
+				225A42EFCCC3BBFE05C993E8 /* Search */,
+				6936C996E711A52D580729C7 /* Assets.xcassets */,
+				B5D445E90959E0F1779C0F1B /* CheckInFlowView.swift */,
+				C083D44E1DCE779307CA5EF7 /* CheckoutFlowView.swift */,
+				543142EE0A7BE53EE1D01631 /* DriverFlowView.swift */,
+				9884C3A755E70BEDB1D9D75F /* FlyPlusAgentApp.swift */,
+				4EBCC20E666B8B50E7EA0F99 /* HelpCenterView.swift */,
+				340D6B789CC643E40D4E99F5 /* HomeView.swift */,
+				6A978A3EA3004E310D36C51A /* IncidentsView.swift */,
+				ABEEEDD63C8CC308FAB78B66 /* Models.swift */,
+				03D7E2D40AC33C65A5E89A7A /* MoverFlowView.swift */,
+				A7DD18593CE6C7B96F11D733 /* ProfileView.swift */,
+				5908CF62547E7A6327210E20 /* RootView.swift */,
+				15C160D72A366D75EB492AAE /* Theme.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		A07564F72EF69977FBFF260A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				9CCD489FFDBA014B0737F4A2 /* FlyPlusAgent.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B54690C4D0F6E7731D59ECDD /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				B325A6F7A51DE947E0DF9069 /* ActiveTaskCard.swift */,
+				ABAAE139CD994EFF1F3797AD /* DrawerView.swift */,
+				84356B883FC0161AF146C8F8 /* ServiceCard.swift */,
+				D48246CF0F15EBEBE2913292 /* UIComponents.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		EBCDF1088D8264B9F6494B63 /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				F0026AEDB219B95C36033598 /* AuthFlowView.swift */,
+				7115A3D146CE8C3DE3DDE913 /* AuthModel.swift */,
+				9D6ACDBBB0E181E7B954E9E8 /* FlyPlusBranding.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		792854E448249B9434A37A04 /* FlyPlusAgent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9076927C01A1C248D4B51D8A /* Build configuration list for PBXNativeTarget "FlyPlusAgent" */;
+			buildPhases = (
+				C5BD53283FDC53C60FE39C3E /* Sources */,
+				098E8839026B10C559F840CA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FlyPlusAgent;
+			packageProductDependencies = (
+			);
+			productName = FlyPlusAgent;
+			productReference = 9CCD489FFDBA014B0737F4A2 /* FlyPlusAgent.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6540B1197392AD9A467CEE8B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					792854E448249B9434A37A04 = {
+						DevelopmentTeam = T6PC223MPK;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = CB39EF5DD50E94A25CDDA2BF /* Build configuration list for PBXProject "FlyPlusAgent" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 03198AEB9C2FDCFC7F7A794B;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A07564F72EF69977FBFF260A /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				792854E448249B9434A37A04 /* FlyPlusAgent */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		098E8839026B10C559F840CA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7AFA7F9C1B8FB98795076309 /* Assets.xcassets in Resources */,
+				9412B7BFB27E4F7C1B74122A /* InstrumentSans-Italic-Variable.ttf in Resources */,
+				4AB107D7548A65BFAA516E75 /* InstrumentSans-Variable.ttf in Resources */,
+				1B780B6B34B7FCBBAEEDEFF3 /* incident-burger.webp in Resources */,
+				DE1D8CCD7C50DC54DC17EFEC /* incident-mac-2.webp in Resources */,
+				E2C62A3BAD28C26B759ADDE8 /* incident-mac.webp in Resources */,
+				6E74249A8327D11BD0BCEC30 /* incident-pizza.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C5BD53283FDC53C60FE39C3E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E50EF4A82BF4E320F18627A /* ActiveTaskCard.swift in Sources */,
+				68E70B630EC1FD93665FEA86 /* AuthFlowView.swift in Sources */,
+				B6316639CF13777C980F8F76 /* AuthModel.swift in Sources */,
+				2A5F66AE591F284275A933FB /* CheckInFlowView.swift in Sources */,
+				A4C121488BC701DABAD4E311 /* CheckoutFlowView.swift in Sources */,
+				675437364DC780B3D79DC9C5 /* DrawerView.swift in Sources */,
+				9BE20BC73CCD45475E4A4582 /* DriverFlowView.swift in Sources */,
+				8992A908D45C54AAE897275C /* FlyPlusAgentApp.swift in Sources */,
+				60E3AFE714763691BFE43393 /* FlyPlusBranding.swift in Sources */,
+				2696512DDCFE263925D0CB37 /* GlobalSearchView.swift in Sources */,
+				75BCB322011C2F748E28CAD1 /* HelpCenterView.swift in Sources */,
+				BC7FDB2E7E8835BE9A617216 /* HomeView.swift in Sources */,
+				8B4DF6D817C424EC8E2D4CAF /* IncidentsView.swift in Sources */,
+				0C2783ECD7965475C51DE257 /* Models.swift in Sources */,
+				131DD0082BB4F57B543D0F6F /* MoverFlowView.swift in Sources */,
+				A853E6DF3C430C4AE79A1A40 /* ProfileView.swift in Sources */,
+				1389EEBC77FA6D50C69C6F44 /* RootView.swift in Sources */,
+				15A0F76411E6F083FA98BEB0 /* SearchModels.swift in Sources */,
+				FC80DF72B11A5991FF08C188 /* ServiceCard.swift in Sources */,
+				9A45EDE8491E1DFAA6F84E28 /* Theme.swift in Sources */,
+				0F7BD4B01570E4E2818342EE /* UIComponents.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		07E79007BC0B7B6C53313CBF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = "Fly+ Agent";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Use Face ID to sign in to Fly+ Agent quickly and securely.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				"INFOPLIST_KEY_UISupportedInterfaceOrientations~ipad" = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.flyplus.agent;
+				PRODUCT_NAME = "Fly+ Agent";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		206D0C4557CCB506BC260CEA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = T6PC223MPK;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		9F953038707671D6F7F9A11F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = T6PC223MPK;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		D28107C4B31F37CE3918805E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = "Fly+ Agent";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Use Face ID to sign in to Fly+ Agent quickly and securely.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				"INFOPLIST_KEY_UISupportedInterfaceOrientations~ipad" = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.flyplus.agent;
+				PRODUCT_NAME = "Fly+ Agent";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		9076927C01A1C248D4B51D8A /* Build configuration list for PBXNativeTarget "FlyPlusAgent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				07E79007BC0B7B6C53313CBF /* Debug */,
+				D28107C4B31F37CE3918805E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CB39EF5DD50E94A25CDDA2BF /* Build configuration list for PBXProject "FlyPlusAgent" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				206D0C4557CCB506BC260CEA /* Debug */,
+				9F953038707671D6F7F9A11F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6540B1197392AD9A467CEE8B /* Project object */;
+}
