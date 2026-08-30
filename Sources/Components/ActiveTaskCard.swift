@@ -75,28 +75,44 @@ struct ActiveTaskCard: View {
         GeometryReader { geo in
             let width = geo.size.width
             let clamped = max(0, min(1, task.progress))
+            let markerX = max(9, min(width - 9, width * clamped))
 
             ZStack(alignment: .leading) {
+                // Dashed route line spanning the whole gap.
                 Capsule()
-                    .fill(Color.primary.opacity(0.08))
-                    .frame(height: 3)
+                    .fill(accent.opacity(0.9))
+                    .frame(width: width, height: 3)
+                    .mask(
+                        Line()
+                            .stroke(style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [1, 9]))
+                            .frame(height: 3)
+                    )
 
+                // Subtle solid lead segment showing progress.
                 Capsule()
                     .fill(accent)
-                    .frame(width: max(0, width * clamped), height: 3)
+                    .frame(width: max(0, markerX), height: 3)
 
-                Image(systemName: "airplane")
-                    .font(.system(size: 12, weight: .black))
-                    .foregroundStyle(.white)
-                    .frame(width: 26, height: 26)
-                    .background(accent, in: Circle())
-                    .overlay(Circle().stroke(.white, lineWidth: 2))
-                    .shadow(color: accent.opacity(0.4), radius: 5, x: 0, y: 2)
-                    .offset(x: max(0, min(width - 26, width * clamped - 13)))
+                // Minimal ring node marker at the progress point.
+                Circle()
+                    .fill(.white)
+                    .frame(width: 18, height: 18)
+                    .overlay(Circle().fill(accent).frame(width: 9, height: 9))
+                    .shadow(color: accent.opacity(0.35), radius: 4, x: 0, y: 1)
+                    .offset(x: markerX - 9)
             }
-            .frame(height: 26)
+            .frame(height: 18)
         }
-        .frame(height: 26)
+        .frame(height: 18)
     }
+}
 
+/// Simple horizontal line used to mask a dashed route.
+private struct Line: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: 0, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.width, y: rect.midY))
+        return p
+    }
 }

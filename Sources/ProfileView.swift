@@ -16,6 +16,7 @@ struct ProfileView: View {
     @State private var selectedLanguage: AppLanguage = .english
     @State private var gender = "Female"
     @State private var nationality = "Pakistan"
+    @State private var isEditingProfile = false
 
     private let genderOptions = ["Female", "Male", "Other"]
     private let nationalityOptions = ["Pakistan", "Algeria", "Saudi Arabia", "United Arab Emirates", "Egypt", "India", "Philippines", "United Kingdom", "Other"]
@@ -37,10 +38,29 @@ struct ProfileView: View {
         NavigationStack {
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 24) {
-                    Text("Profile")
-                        .font(Theme.font(.largeTitle, weight: .black))
-                        .foregroundStyle(.primary)
-                        .padding(.top, 4)
+                    HStack(alignment: .center) {
+                        Text("Profile")
+                            .font(Theme.font(.largeTitle, weight: .black))
+                            .foregroundStyle(.primary)
+
+                        Spacer()
+
+                        Button {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.82)) {
+                                isEditingProfile.toggle()
+                            }
+                        } label: {
+                            Image(systemName: isEditingProfile ? "checkmark" : "pencil")
+                                .font(.system(size: 17, weight: .bold))
+                                .foregroundStyle(Theme.brand)
+                                .frame(width: 44, height: 44)
+                                .background(.white.opacity(0.8), in: Circle())
+                                .overlay(Circle().stroke(.white.opacity(0.9), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(isEditingProfile ? "Finish editing profile" : "Edit profile")
+                    }
+                    .padding(.top, 4)
 
                     profileHeader
                     personalInformation
@@ -152,6 +172,7 @@ struct ProfileView: View {
                     }
                     .frame(width: 72, height: 72)
 
+                    if isEditingProfile {
                     Menu {
                         Button {
                         } label: {
@@ -177,6 +198,7 @@ struct ProfileView: View {
                     }
                     .menuStyle(.button)
                     .accessibilityLabel("Change profile photo")
+                    }
                 }
 
                 VStack(alignment: .leading, spacing: 7) {
@@ -208,7 +230,7 @@ struct ProfileView: View {
         ProfileSection(title: "Personal Information") {
             VStack(spacing: 0) {
                 ForEach(personalInfo) { row in
-                    ProfileInfoRow(row: row) {
+                    ProfileInfoRow(row: row, showsEditAction: isEditingProfile) {
                         if let field = row.editableField {
                             editingField = field
                         }
@@ -220,7 +242,8 @@ struct ProfileView: View {
                     icon: "person.fill",
                     title: "Gender",
                     selection: $gender,
-                    options: genderOptions
+                    options: genderOptions,
+                    showsEditAction: isEditingProfile
                 )
 
                 Divider().padding(.leading, 54)
@@ -229,7 +252,8 @@ struct ProfileView: View {
                     icon: "globe.europe.africa.fill",
                     title: "Nationality",
                     selection: $nationality,
-                    options: nationalityOptions
+                    options: nationalityOptions,
+                    showsEditAction: isEditingProfile
                 )
             }
         }
@@ -440,6 +464,7 @@ private struct ProfilePickerRow: View {
     let title: String
     @Binding var selection: String
     let options: [String]
+    var showsEditAction = false
 
     var body: some View {
         HStack(spacing: 13) {
@@ -464,23 +489,25 @@ private struct ProfilePickerRow: View {
 
             Spacer(minLength: 10)
 
-            Menu {
-                Picker(title, selection: $selection) {
-                    ForEach(options, id: \.self) { option in
-                        Text(option).tag(option)
+            if showsEditAction {
+                Menu {
+                    Picker(title, selection: $selection) {
+                        ForEach(options, id: \.self) { option in
+                            Text(option).tag(option)
+                        }
                     }
+                } label: {
+                    HStack(spacing: 5) {
+                        Text("Edit")
+                            .font(Theme.font(.subheadline, weight: .bold))
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.system(size: 11, weight: .bold))
+                    }
+                    .foregroundStyle(Theme.brand)
                 }
-            } label: {
-                HStack(spacing: 5) {
-                    Text("Edit")
-                        .font(Theme.font(.subheadline, weight: .bold))
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.system(size: 11, weight: .bold))
-                }
-                .foregroundStyle(Theme.brand)
+                .menuStyle(.button)
+                .buttonStyle(.plain)
             }
-            .menuStyle(.button)
-            .buttonStyle(.plain)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -490,6 +517,7 @@ private struct ProfilePickerRow: View {
 private struct ProfileInfoRow: View {
     let row: ProfileInfoRowData
     var successValue = false
+    var showsEditAction = false
     var action: () -> Void = {}
 
     var body: some View {
@@ -515,7 +543,7 @@ private struct ProfileInfoRow: View {
 
             Spacer(minLength: 10)
 
-            if let actionTitle = row.actionTitle {
+            if showsEditAction, let actionTitle = row.actionTitle {
                 Button(action: action) {
                     Text(actionTitle)
                         .font(Theme.font(.subheadline, weight: .bold))

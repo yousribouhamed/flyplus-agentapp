@@ -1495,6 +1495,7 @@ private struct DriverDashboardView: View {
     @State private var showsShiftChangeRequest = false
     @State private var showsDriverOptions = false
     @State private var showsBreakSheet = false
+    @StateObject private var live = LiveUpdateCenter()
 
     private var progress: Double {
         Double(job.completedTaskCount) / Double(job.totalTaskCount)
@@ -1529,6 +1530,12 @@ private struct DriverDashboardView: View {
                     VStack(alignment: .leading, spacing: 18) {
                         DriverJobHero(job: job, progress: progress)
                         .driverScrollTransition()
+
+                        // Realtime queue updates (online + on screen only).
+                        if let banner = live.pendingBanner {
+                            LivePendingBanner(update: banner) { live.dismissPending() }
+                                .transition(.move(edge: .top).combined(with: .opacity))
+                        }
 
                         SectionHeader(title: "Job queue")
                             .driverScrollTransition()
@@ -1574,6 +1581,14 @@ private struct DriverDashboardView: View {
                 .transition(.scale(scale: 0.96, anchor: .topTrailing).combined(with: .opacity))
                 .zIndex(2)
             }
+        }
+        .animation(.spring(response: 0.34, dampingFraction: 0.86), value: live.pendingBanner)
+        // Realtime queue updates run only while online AND on this screen.
+        .onAppear { if isOnline { live.start(scope: .pendingList, role: .driver) } }
+        .onDisappear { live.stop() }
+        .onChange(of: isOnline) { _, online in
+            if online { live.start(scope: .pendingList, role: .driver) }
+            else { live.stop(); live.dismissPending() }
         }
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)
@@ -1890,12 +1905,19 @@ private struct DriverPickupView: View {
     let onContinue: () -> Void
 
     @State private var scanTarget: DriverBagScanTarget?
-    @State private var photoTargetID: UUID?
-    @State private var showsClaimQR = false
     @State private var showsExtraBagsFlow = false
     @State private var showsExtraToast = false
-    // Seeded so the pending-payment card is visible immediately for review.
-    @State private var pendingPayment: DriverPendingExtraPayment? = DriverPendingExtraPayment(count: 2, amount: 50)
+    /// Extra-bag payment is now owned by the bag-quantity reconciliation flow,
+    /// which resolves payment in-sheet. This stays for a link left unsettled.
+    @State private var pendingPayment: DriverPendingExtraPayment?
+
+    // MARK: Bag quantity reconciliation (booked vs presented)
+    @State private var showsQuantityCheck = false
+    @State private var quantityVerified = false
+    @State private var acceptedExtras = 0
+    @State private var notHandedOver = 0
+    @State private var quantityMessage = ""
+    @State private var showsQuantityToast = false
 
     /// Extra bags become available once the booking's expected bags are documented.
     private var baseIntakeComplete: Bool {
@@ -1910,20 +1932,29 @@ private struct DriverPickupView: View {
         collectedBags.contains { !$0.isComplete }
     }
 
+    /// Bags actually expected in the vehicle: booked, minus anything the
+    /// passenger never handed over, plus paid-for extras.
+    private var requiredBagCount: Int {
+        max(0, job.expectedPickupBagCount - notHandedOver) + acceptedExtras
+    }
+
     private var canContinue: Bool {
-        completedCount >= job.expectedPickupBagCount && !hasIncompleteBag && pendingPayment == nil
+        quantityVerified
+            && completedCount >= requiredBagCount
+            && !hasIncompleteBag
+            && pendingPayment == nil
     }
 
     private var statusSubtitle: String {
         if collectedBags.isEmpty {
-            return "Add bags as you find them. Every bag needs a barcode scan and a photo."
+            return "Scan each assigned bag before leaving the pickup desk."
         }
 
         if hasIncompleteBag {
-            return "Finish the open bag records before leaving the pickup desk."
+            return "Scan the remaining bag records before leaving the pickup desk."
         }
 
-        return "Collected bags are documented and ready for the route."
+        return "All assigned bags are scanned and ready for the route."
     }
 
     var body: some View {
@@ -1931,27 +1962,32 @@ private struct DriverPickupView: View {
             DriverBackground()
 
             VStack(spacing: 0) {
-                DriverNavBar(title: "Pickup", subtitle: job.pickupHandoffSubtitle, onBack: onBack) {
-                    DriverCounterPill(value: "\(completedCount)/\(job.expectedPickupBagCount)")
-                }
+                DriverNavBar(title: "Pickup", subtitle: job.pickupHandoffSubtitle, onBack: onBack)
 
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 18) {
-                        DriverClaimQRCard { showsClaimQR = true }
-                            .driverScrollTransition()
-
                         DriverPickupInfoCard(job: job)
                             .driverScrollTransition()
 
+                        DriverBagQuantityCard(
+                            bookedCount: job.expectedPickupBagCount,
+                            acceptedExtras: acceptedExtras,
+                            notHandedOver: notHandedOver,
+                            isVerified: quantityVerified,
+                            action: { showsQuantityCheck = true }
+                        )
+                        .driverScrollTransition()
+
                         DriverCollectedBagsPanel(
                             bags: $collectedBags,
-                            expectedCount: job.expectedPickupBagCount,
+                            expectedCount: requiredBagCount,
                             subtitle: statusSubtitle,
                             tint: canContinue ? Theme.success : Theme.brand,
                             onScan: { bagID in scanTarget = DriverBagScanTarget(bagID: bagID) },
-                            onPhoto: { bagID in photoTargetID = bagID },
                             onAddBag: addBagAndScan,
-                            onAddExtra: { showsExtraBagsFlow = true }
+                            onAddExtra: { showsExtraBagsFlow = true },
+                            showsPhotoActions: false,
+                            allowsAddingBags: false
                         )
                         .driverScrollTransition()
 
@@ -1972,7 +2008,7 @@ private struct DriverPickupView: View {
 
             DriverBottomBar {
                 DriverPrimaryButton(
-                    title: pendingPayment != nil ? "Awaiting extra-bag payment" : (canContinue ? "Bags picked up" : "Scan all luggage first"),
+                    title: bottomActionTitle,
                     isDisabled: !canContinue,
                     action: onContinue
                 )
@@ -1980,12 +2016,6 @@ private struct DriverPickupView: View {
         }
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showsClaimQR) {
-            DriverClaimQRSheet(job: job)
-                .presentationDetents([.height(440), .large])
-                .presentationDragIndicator(.visible)
-                .presentationBackground(.white)
-        }
         .sheet(isPresented: $showsExtraBagsFlow) {
             DriverExtraBagsFlowSheet(
                 pricePerBag: 25,
@@ -2006,7 +2036,21 @@ private struct DriverPickupView: View {
             .presentationBackground(.white)
             .presentationCornerRadius(34)
         }
-        .successToast(isPresented: $showsExtraToast, message: "Extra bags added — scan & photograph them")
+        .sheet(isPresented: $showsQuantityCheck) {
+            DriverBagQuantitySheet(
+                bookedCount: job.expectedPickupBagCount,
+                onFinish: { result in
+                    showsQuantityCheck = false
+                    applyQuantityResult(result)
+                },
+                onClose: { showsQuantityCheck = false }
+            )
+            .presentationDragIndicator(.visible)
+            .presentationBackground(.white)
+            .presentationCornerRadius(34)
+        }
+        .successToast(isPresented: $showsQuantityToast, message: quantityMessage)
+        .successToast(isPresented: $showsExtraToast, message: "Extra bags added")
         .sheet(item: $scanTarget) { target in
             DriverBagBarcodeSheet(existingCode: collectedBags.first(where: { $0.id == target.bagID })?.code) { code in
                 updateBag(target.bagID) { bag in
@@ -2018,44 +2062,48 @@ private struct DriverPickupView: View {
             .presentationDragIndicator(.visible)
             .presentationBackground(.white)
         }
-        .confirmationDialog("Bag photo", isPresented: Binding(
-            get: { photoTargetID != nil },
-            set: { if !$0 { photoTargetID = nil } }
-        ), titleVisibility: .visible) {
-            Button("Take photo") {
-                if let photoTargetID {
-                    updateBag(photoTargetID) { bag in
-                        bag.photoCount = max(1, bag.photoCount + 1)
-                    }
-                }
-                photoTargetID = nil
-            }
+        .onAppear {
+            seedAssignedBagsIfNeeded()
+        }
+    }
 
-            Button("Choose from library") {
-                if let photoTargetID {
-                    updateBag(photoTargetID) { bag in
-                        bag.photoCount = max(1, bag.photoCount + 1)
-                    }
-                }
-                photoTargetID = nil
-            }
+    private var bottomActionTitle: String {
+        if !quantityVerified { return "Verify bag quantity first" }
+        if pendingPayment != nil { return "Awaiting extra-bag payment" }
+        return canContinue ? "Bags picked up" : "Scan all luggage first"
+    }
 
-            if let photoTargetID,
-               let bag = collectedBags.first(where: { $0.id == photoTargetID }),
-               bag.photoCount > 0 {
-                Button("Remove photos", role: .destructive) {
-                    updateBag(photoTargetID) { bag in
-                        bag.photoCount = 0
-                    }
-                    self.photoTargetID = nil
-                }
-            }
+    /// Applies the reconciliation outcome to the intake list. Paid extras join
+    /// the scan list; bags never handed over drop out of it. The booking's own
+    /// quantity is never rewritten — this is a delta on top of it.
+    private func applyQuantityResult(_ result: BagQtyResult) {
+        quantityVerified = true
 
-            Button("Cancel", role: .cancel) {
-                photoTargetID = nil
+        if result.acceptedExtras > 0 {
+            acceptedExtras += result.acceptedExtras
+            addExtraBags(result.acceptedExtras)
+        }
+
+        if result.notHandedOver > 0 {
+            notHandedOver += result.notHandedOver
+            removeUncollectedPlaceholders(result.notHandedOver)
+        }
+
+        if !result.message.isEmpty {
+            quantityMessage = result.message
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
+                showsQuantityToast = true
             }
-        } message: {
-            Text("Capture a clear picture of the bag before adding it to the route.")
+        }
+    }
+
+    /// Drops unscanned booked-bag placeholders for bags that never arrived.
+    private func removeUncollectedPlaceholders(_ count: Int) {
+        var remaining = count
+        while remaining > 0,
+              let index = collectedBags.lastIndex(where: { !$0.isComplete && !$0.isExtra }) {
+            collectedBags.remove(at: index)
+            remaining -= 1
         }
     }
 
@@ -2065,8 +2113,13 @@ private struct DriverPickupView: View {
         scanTarget = DriverBagScanTarget(bagID: bag.id)
     }
 
+    private func seedAssignedBagsIfNeeded() {
+        guard collectedBags.isEmpty else { return }
+        collectedBags = job.bags.prefix(job.expectedPickupBagCount).map { DriverCollectedBag(expectedCode: $0.code) }
+    }
+
     /// Appends paid extra bags. They join the intake as `isExtra` records that
-    /// the driver still scans and photographs like any other bag.
+    /// the driver still scans like any other bag.
     private func addExtraBags(_ count: Int) {
         for _ in 0..<max(count, 0) {
             collectedBags.append(DriverCollectedBag(isExtra: true))
@@ -2178,7 +2231,7 @@ private struct DriverPendingPaymentCard: View {
                         .font(Theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(Theme.muted)
                     Spacer()
-                    Text("AED \(payment.amount)")
+                    Text("SAR \(payment.amount)")
                         .font(Theme.font(.subheadline, weight: .black))
                         .foregroundStyle(Theme.brand)
                 }
@@ -2406,11 +2459,11 @@ private struct DriverExtraBagsFlowSheet: View {
             // Price breakdown
             VStack(spacing: 0) {
                 HStack {
-                    Text("\(count) × AED \(pricePerBag)")
+                    Text("\(count) × SAR \(pricePerBag)")
                         .font(Theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(Theme.muted)
                     Spacer()
-                    Text("AED \(total)")
+                    Text("SAR \(total)")
                         .font(Theme.font(.subheadline, weight: .black))
                         .foregroundStyle(.primary)
                 }
@@ -2421,7 +2474,7 @@ private struct DriverExtraBagsFlowSheet: View {
                         .font(Theme.font(.headline, weight: .black))
                         .foregroundStyle(.primary)
                     Spacer()
-                    Text("AED \(total)")
+                    Text("SAR \(total)")
                         .font(Theme.font(.title3, weight: .black))
                         .foregroundStyle(Theme.brand)
                 }
@@ -2476,7 +2529,7 @@ private struct DriverExtraBagsFlowSheet: View {
                         .font(Theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(Theme.muted)
                     Spacer()
-                    Text("AED \(total)")
+                    Text("SAR \(total)")
                         .font(Theme.font(.title3, weight: .black))
                         .foregroundStyle(Theme.brand)
                 }
@@ -2679,6 +2732,7 @@ private struct DriverRouteMapView: View {
     @State private var isSheetExpanded = false
     @State private var showsTaskSummary = false
     @GestureState private var sheetDrag: CGFloat = 0
+    @StateObject private var live = LiveUpdateCenter()
 
     private let collapsedSheetOffset: CGFloat = 220
 
@@ -2719,6 +2773,8 @@ private struct DriverRouteMapView: View {
             .gesture(routeSheetDrag)
             .animation(.spring(response: 0.34, dampingFraction: 0.86), value: isSheetExpanded)
         }
+        .onAppear { live.start(scope: .activeTask, role: .driver) }
+        .onDisappear { live.stop() }
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showsTaskSummary) {
@@ -2730,6 +2786,21 @@ private struct DriverRouteMapView: View {
             .presentationDetents([.height(320), .medium])
             .presentationDragIndicator(.visible)
             .presentationBackground(.white)
+        }
+        .sheet(item: $live.activeAlert) { alert in
+            LiveActiveAlertModal(
+                update: alert,
+                onPrimary: {
+                    live.acknowledgeActive()
+                    if alert.isTerminal { onSummary() }
+                },
+                onDismiss: { live.acknowledgeActive() }
+            )
+            .presentationDetents([.height(alert.isTerminal ? 290 : 310)])
+            .presentationDragIndicator(.visible)
+            .presentationBackground(.white)
+            .presentationCornerRadius(30)
+            .interactiveDismissDisabled(alert.isTerminal)
         }
     }
 
@@ -2781,28 +2852,9 @@ private struct DriverDropoffView: View {
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 18)
-                    .padding(.bottom, 120)
+                    .padding(.bottom, 24)
                 }
                 .scrollBounceBehavior(.always)
-            }
-
-            DriverBottomBar {
-                HStack(spacing: 10) {
-                    DriverPrimaryButton(
-                        title: readyForProof ? "Collect proof" : "Confirm all bags first",
-                        icon: readyForProof ? "checkmark.shield.fill" : "suitcase.rolling.fill",
-                        isDisabled: !readyForProof,
-                        action: onProof
-                    )
-
-                    // "Unable to deliver" only applies when delivering to a customer
-                    // (airport-to-door), not when handing off at the airport desk.
-                    if job.direction == .airportToDoor {
-                        DriverDropoffExceptionMenu {
-                            showUnableDeliveryFlow = true
-                        }
-                    }
-                }
             }
         }
         .navigationBarBackButtonHidden()
@@ -4198,7 +4250,7 @@ private struct DriverBottomBar<Content: View>: View {
         .padding(.horizontal, 20)
         .padding(.top, 14)
         .padding(.bottom, 18)
-        .background(.ultraThinMaterial)
+        .background(Color.white.ignoresSafeArea(edges: .bottom))
     }
 }
 
@@ -4570,9 +4622,8 @@ private struct DriverPickupInfoCard: View {
 
             VStack(alignment: .leading, spacing: 16) {
                 DriverInfoRow(title: job.pickupDetailTitle, value: job.pickup.address)
-                DriverInfoRow(title: "Ticket Number / PNR", value: job.pnr)
-                DriverInfoRow(title: "Travel Class", value: job.travelClass)
-                DriverInfoRow(title: "Note", value: job.pickupNote)
+                DriverInfoRow(title: "Pickup Location", value: job.pickup.address)
+                DriverInfoRow(title: "Desk info", value: job.pickupNote)
             }
         }
         .padding(18)
@@ -4642,9 +4693,10 @@ private struct DriverCollectedBagsPanel: View {
     let subtitle: String
     let tint: Color
     let onScan: (UUID) -> Void
-    let onPhoto: (UUID) -> Void
     let onAddBag: () -> Void
     var onAddExtra: () -> Void = {}
+    var showsPhotoActions = true
+    var allowsAddingBags = true
 
     /// True once the booking's expected (non-extra) bags are documented — from
     /// this point any further bag is an extra, charged bag.
@@ -4664,7 +4716,7 @@ private struct DriverCollectedBagsPanel: View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Intake")
+                    Text("Bags to be dropped")
                         .font(Theme.font(.title3, weight: .black))
                         .foregroundStyle(.primary)
                     Text(subtitle)
@@ -4679,15 +4731,17 @@ private struct DriverCollectedBagsPanel: View {
                     .font(Theme.font(.headline, weight: .black))
                     .foregroundStyle(tint)
 
-                Button(action: baseComplete ? onAddExtra : onAddBag) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 15, weight: .black))
-                        .foregroundStyle(.white)
-                        .frame(width: 38, height: 38)
-                        .background(Theme.brand, in: Circle())
+                if allowsAddingBags {
+                    Button(action: baseComplete ? onAddExtra : onAddBag) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 15, weight: .black))
+                            .foregroundStyle(.white)
+                            .frame(width: 38, height: 38)
+                            .background(Theme.brand, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(baseComplete ? "Add extra bag" : "Add new bag")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(baseComplete ? "Add extra bag" : "Add new bag")
             }
 
             GeometryReader { proxy in
@@ -4702,6 +4756,22 @@ private struct DriverCollectedBagsPanel: View {
 
             if bags.isEmpty {
                 DriverCollectedBagEmptyState(onAddBag: onAddBag)
+            } else if !showsPhotoActions {
+                LazyVGrid(
+                    columns: [
+                        GridItem(.flexible(), spacing: 14),
+                        GridItem(.flexible(), spacing: 14)
+                    ],
+                    spacing: 14
+                ) {
+                    ForEach(Array(bags.enumerated()), id: \.element.id) { index, bag in
+                        DriverPickupScanBagTile(
+                            bag: bag,
+                            photoIndex: index,
+                            onScan: { onScan(bag.id) }
+                        )
+                    }
+                }
             } else {
                 VStack(spacing: 12) {
                     ForEach(Array(bags.enumerated()), id: \.element.id) { index, bag in
@@ -4709,30 +4779,18 @@ private struct DriverCollectedBagsPanel: View {
                             number: index + 1,
                             bag: bag,
                             onScan: { onScan(bag.id) },
-                            onPhoto: { onPhoto(bag.id) },
                             onRemove: {
                                 withAnimation(.spring(response: 0.3, dampingFraction: 0.86)) {
                                     bags.removeAll { $0.id == bag.id }
                                 }
-                            }
+                            },
+                            showsPhotoActions: showsPhotoActions,
+                            allowsRemoval: allowsAddingBags
                         )
                     }
                 }
             }
 
-            Button(action: baseComplete ? onAddExtra : onAddBag) {
-                Label(baseComplete ? "Add Extra Bag" : "Add another bag", systemImage: "plus.circle.fill")
-                    .font(Theme.font(.headline, weight: .black))
-                    .foregroundStyle(Theme.brand)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: Theme.buttonHeight)
-                    .background(Theme.brand.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .stroke(Theme.brand.opacity(0.26), lineWidth: 1)
-                    )
-            }
-            .buttonStyle(.plain)
         }
         .padding(18)
         .background(.white.opacity(0.76), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
@@ -4753,10 +4811,10 @@ private struct DriverCollectedBagEmptyState: View {
                     .background(Theme.brand.opacity(0.12), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Start with the first found bag")
+                    Text("Start with the first bag")
                         .font(Theme.font(.headline, weight: .black))
                         .foregroundStyle(.primary)
-                    Text("Scan the barcode, then attach a photo before continuing.")
+                    Text("Scan the barcode before continuing.")
                         .font(Theme.font(.caption, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -4779,8 +4837,9 @@ private struct DriverCollectedBagCard: View {
     let number: Int
     let bag: DriverCollectedBag
     let onScan: () -> Void
-    let onPhoto: () -> Void
     let onRemove: () -> Void
+    var showsPhotoActions = true
+    var allowsRemoval = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -4808,7 +4867,7 @@ private struct DriverCollectedBagCard: View {
                             .background((bag.isComplete ? Theme.success : Theme.warning).opacity(0.12), in: Capsule())
                     }
 
-                    Text(bag.code ?? "Barcode not scanned")
+                    Text(bag.code ?? bag.expectedCode.map { "Expected \($0)" } ?? "Barcode not scanned")
                         .font(Theme.font(.caption, weight: .black))
                         .foregroundStyle(bag.code == nil ? Theme.muted : Theme.brand)
                         .lineLimit(1)
@@ -4820,11 +4879,15 @@ private struct DriverCollectedBagCard: View {
                     Button(action: onScan) {
                         Label(bag.code == nil ? "Scan barcode" : "Rescan barcode", systemImage: "barcode.viewfinder")
                     }
-                    Button(action: onPhoto) {
-                        Label(bag.photoCount == 0 ? "Take photo" : "Add photo", systemImage: "camera.fill")
+                    if showsPhotoActions {
+                        Button(action: {}) {
+                            Label(bag.photoCount == 0 ? "Take photo" : "Add photo", systemImage: "camera.fill")
+                        }
                     }
-                    Button(role: .destructive, action: onRemove) {
-                        Label("Remove bag", systemImage: "trash.fill")
+                    if allowsRemoval {
+                        Button(role: .destructive, action: onRemove) {
+                            Label("Remove bag", systemImage: "trash.fill")
+                        }
                     }
                 } label: {
                     DriverPlainMoreIcon(frame: 34, fontSize: 14)
@@ -4840,13 +4903,15 @@ private struct DriverCollectedBagCard: View {
                     action: onScan
                 )
 
-                DriverCollectedBagAction(
-                    title: bag.photoCount == 0 ? "Take photo" : "\(bag.photoCount) photo\(bag.photoCount == 1 ? "" : "s")",
-                    subtitle: bag.photoCount == 0 ? "Required" : "Captured",
-                    icon: "camera.viewfinder",
-                    isDone: bag.photoCount > 0,
-                    action: onPhoto
-                )
+                if showsPhotoActions {
+                    DriverCollectedBagAction(
+                        title: bag.photoCount == 0 ? "Take photo" : "\(bag.photoCount) photo\(bag.photoCount == 1 ? "" : "s")",
+                        subtitle: bag.photoCount == 0 ? "Required" : "Captured",
+                        icon: "camera.viewfinder",
+                        isDone: bag.photoCount > 0,
+                        action: {}
+                    )
+                }
             }
         }
         .padding(14)
@@ -4854,6 +4919,71 @@ private struct DriverCollectedBagCard: View {
         .overlay(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .stroke(bag.isComplete ? Theme.success.opacity(0.28) : Theme.brand.opacity(0.12), lineWidth: 1)
+        )
+    }
+}
+
+private struct DriverPickupScanBagTile: View {
+    let bag: DriverCollectedBag
+    let photoIndex: Int
+    let onScan: () -> Void
+
+    private var photo: String { "BagPhoto\((abs(photoIndex) % 5) + 1)" }
+    private var bagCode: String { bag.code ?? bag.expectedCode ?? "Not scanned" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 11) {
+            Color.clear
+                .aspectRatio(1.08, contentMode: .fit)
+                .overlay {
+                    Image(photo)
+                        .resizable()
+                        .scaledToFill()
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(alignment: .topTrailing) {
+                    Menu {
+                        Button(action: onScan) {
+                            Label(bag.code == nil ? "Scan barcode" : "Rescan barcode", systemImage: "barcode.viewfinder")
+                        }
+                    } label: {
+                        DriverPlainMoreIcon(frame: 34, fontSize: 13)
+                            .background(.black.opacity(0.16), in: Circle())
+                            .padding(9)
+                    }
+                }
+
+            HStack(alignment: .bottom, spacing: 10) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Bag ID")
+                        .font(Theme.font(size: 10, weight: .black))
+                        .foregroundStyle(Theme.muted)
+                    Text(bagCode)
+                        .font(Theme.font(.subheadline, weight: .black))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+
+                Spacer(minLength: 6)
+
+                Button(action: onScan) {
+                    Image(systemName: "barcode.viewfinder")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 46, height: 46)
+                        .background(Theme.brand, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(bag.code == nil ? "Scan bag barcode" : "Rescan bag barcode")
+            }
+        }
+        .padding(12)
+        .background(.white.opacity(0.74), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
+        .overlay(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(.white.opacity(0.72), lineWidth: 1)
         )
     }
 }
@@ -4915,67 +5045,24 @@ private struct DriverDropoffIntakePanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Intake")
-                            .font(Theme.font(.title3, weight: .black))
-                            .foregroundStyle(.primary)
-                        Text(subtitle)
-                            .font(Theme.font(.caption, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-
-                    Spacer(minLength: 8)
-
-                    Text("\(selectedIDs.count)/\(job.bags.count)")
-                        .font(Theme.font(.headline, weight: .black))
-                        .foregroundStyle(tint)
-                        .monospacedDigit()
-                }
-
-                GeometryReader { proxy in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(tint.opacity(0.12))
-                        Capsule()
-                            .fill(tint)
-                            .frame(
-                                width: proxy.size.width
-                                    * CGFloat(Double(selectedIDs.count) / Double(max(job.bags.count, 1)))
-                            )
-                    }
-                }
-                .frame(height: 8)
-            }
-
-            HStack {
-                Text("Bags to hand over")
-                    .font(Theme.font(.headline, weight: .black))
+                Text("Bags to hand-over")
+                    .font(Theme.font(.title3, weight: .black))
                     .foregroundStyle(.primary)
 
-                Spacer()
-
-                Button(action: toggleSelection) {
-                    Label(
-                        readyForProof ? "Clear" : "Select all",
-                        systemImage: readyForProof ? "xmark" : "checkmark.circle.fill"
-                    )
-                    .font(Theme.font(.subheadline, weight: .black))
-                    .foregroundStyle(readyForProof ? Theme.muted : Theme.brand)
-                    .labelStyle(.titleAndIcon)
-                }
-                .buttonStyle(.plain)
+                Text(subtitle)
+                    .font(Theme.font(.caption, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             LazyVGrid(columns: DriverGrid.columns, spacing: 14) {
-                ForEach(job.bags) { bag in
-                    DriverBagTile(
+                ForEach(Array(job.bags.enumerated()), id: \.element.id) { index, bag in
+                    DriverDropoffHandOverBagTile(
                         bag: bag,
-                        state: selectedIDs.contains(bag.id) ? .delivered : .pending,
-                        actionTitle: selectedIDs.contains(bag.id) ? "Matched" : "Confirm"
-                    ) {
-                        toggleBag(bag)
-                    }
+                        photoIndex: index,
+                        isConfirmed: selectedIDs.contains(bag.id),
+                        action: { toggleBag(bag) }
+                    )
                 }
             }
         }
@@ -5006,6 +5093,65 @@ private struct DriverDropoffIntakePanel: View {
                 _ = selectedIDs.insert(bag.id)
             }
         }
+    }
+}
+
+private struct DriverDropoffHandOverBagTile: View {
+    let bag: DriverBag
+    let photoIndex: Int
+    let isConfirmed: Bool
+    let action: () -> Void
+
+    private var photo: String { "BagPhoto\((abs(photoIndex) % 5) + 1)" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 11) {
+            Color.clear
+                .aspectRatio(1.08, contentMode: .fit)
+                .overlay {
+                    Image(photo)
+                        .resizable()
+                        .scaledToFill()
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(alignment: .topTrailing) {
+                    Menu {
+                        Button(action: action) {
+                            Label(isConfirmed ? "Mark as unconfirmed" : "Confirm bag", systemImage: isConfirmed ? "xmark.circle" : "checkmark.circle")
+                        }
+                    } label: {
+                        DriverPlainMoreIcon(frame: 34, fontSize: 13)
+                            .background(.black.opacity(0.18), in: Circle())
+                            .padding(9)
+                    }
+                }
+
+            HStack(alignment: .bottom, spacing: 10) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Bag ID")
+                        .font(Theme.font(size: 10, weight: .black))
+                        .foregroundStyle(Theme.muted)
+                    Text(bag.code)
+                        .font(Theme.font(.subheadline, weight: .black))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+
+                Spacer(minLength: 6)
+            }
+        }
+        .padding(12)
+        .background(.white.opacity(0.74), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 24))
+        .overlay(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(isConfirmed ? Theme.success.opacity(0.4) : .white.opacity(0.72), lineWidth: 1)
+        )
+        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .onTapGesture(perform: action)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(isConfirmed ? "Mark bag as unconfirmed" : "Confirm bag")
     }
 }
 
@@ -6499,12 +6645,13 @@ private struct DriverBagScanTarget: Identifiable {
 
 private struct DriverCollectedBag: Identifiable, Hashable {
     let id = UUID()
+    var expectedCode: String? = nil
     var code: String?
     var photoCount = 0
     var isExtra = false
 
     var isComplete: Bool {
-        code?.isEmpty == false && photoCount > 0
+        code?.isEmpty == false
     }
 }
 

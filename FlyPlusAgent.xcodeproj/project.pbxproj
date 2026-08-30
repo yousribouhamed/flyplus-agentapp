@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		07788F7737D57C8A00BDEAD5 /* BagQuantityFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE9C527E4A0BB976C69C6D6 /* BagQuantityFlow.swift */; };
 		0C2783ECD7965475C51DE257 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABEEEDD63C8CC308FAB78B66 /* Models.swift */; };
 		0F7BD4B01570E4E2818342EE /* UIComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = D48246CF0F15EBEBE2913292 /* UIComponents.swift */; };
 		131DD0082BB4F57B543D0F6F /* MoverFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03D7E2D40AC33C65A5E89A7A /* MoverFlowView.swift */; };
@@ -15,6 +16,7 @@
 		1B780B6B34B7FCBBAEEDEFF3 /* incident-burger.webp in Resources */ = {isa = PBXBuildFile; fileRef = 4DAD60C643A434B855D70B1A /* incident-burger.webp */; };
 		2696512DDCFE263925D0CB37 /* GlobalSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A47A05D2E49ED135FB72CDE2 /* GlobalSearchView.swift */; };
 		2A5F66AE591F284275A933FB /* CheckInFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5D445E90959E0F1779C0F1B /* CheckInFlowView.swift */; };
+		3D930B9FC340F28948A85104 /* LiveUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4906B03BF2874E8932246384 /* LiveUpdates.swift */; };
 		4AB107D7548A65BFAA516E75 /* InstrumentSans-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B68F483BED32662AFC106134 /* InstrumentSans-Variable.ttf */; };
 		60E3AFE714763691BFE43393 /* FlyPlusBranding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D6ACDBBB0E181E7B954E9E8 /* FlyPlusBranding.swift */; };
 		675437364DC780B3D79DC9C5 /* DrawerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABAAE139CD994EFF1F3797AD /* DrawerView.swift */; };
@@ -42,6 +44,7 @@
 		15C160D72A366D75EB492AAE /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		29261F42012E341C02C475D2 /* SearchModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchModels.swift; sourceTree = "<group>"; };
 		340D6B789CC643E40D4E99F5 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		4906B03BF2874E8932246384 /* LiveUpdates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveUpdates.swift; sourceTree = "<group>"; };
 		4DAD60C643A434B855D70B1A /* incident-burger.webp */ = {isa = PBXFileReference; path = "incident-burger.webp"; sourceTree = "<group>"; };
 		4EBCC20E666B8B50E7EA0F99 /* HelpCenterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelpCenterView.swift; sourceTree = "<group>"; };
 		543142EE0A7BE53EE1D01631 /* DriverFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriverFlowView.swift; sourceTree = "<group>"; };
@@ -55,6 +58,7 @@
 		9C0886402D59DF2F4321E62D /* InstrumentSans-Italic-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InstrumentSans-Italic-Variable.ttf"; sourceTree = "<group>"; };
 		9CCD489FFDBA014B0737F4A2 /* FlyPlusAgent.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FlyPlusAgent.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9D6ACDBBB0E181E7B954E9E8 /* FlyPlusBranding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlyPlusBranding.swift; sourceTree = "<group>"; };
+		9DE9C527E4A0BB976C69C6D6 /* BagQuantityFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BagQuantityFlow.swift; sourceTree = "<group>"; };
 		A192B7FEAB4E800D03AE3FCE /* incident-mac-2.webp */ = {isa = PBXFileReference; path = "incident-mac-2.webp"; sourceTree = "<group>"; };
 		A47A05D2E49ED135FB72CDE2 /* GlobalSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalSearchView.swift; sourceTree = "<group>"; };
 		A7DD18593CE6C7B96F11D733 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
@@ -116,6 +120,7 @@
 				238D1661E98F9E63C9F5B95A /* IncidentMedia */,
 				225A42EFCCC3BBFE05C993E8 /* Search */,
 				6936C996E711A52D580729C7 /* Assets.xcassets */,
+				9DE9C527E4A0BB976C69C6D6 /* BagQuantityFlow.swift */,
 				B5D445E90959E0F1779C0F1B /* CheckInFlowView.swift */,
 				C083D44E1DCE779307CA5EF7 /* CheckoutFlowView.swift */,
 				543142EE0A7BE53EE1D01631 /* DriverFlowView.swift */,
@@ -145,6 +150,7 @@
 			children = (
 				B325A6F7A51DE947E0DF9069 /* ActiveTaskCard.swift */,
 				ABAAE139CD994EFF1F3797AD /* DrawerView.swift */,
+				4906B03BF2874E8932246384 /* LiveUpdates.swift */,
 				84356B883FC0161AF146C8F8 /* ServiceCard.swift */,
 				D48246CF0F15EBEBE2913292 /* UIComponents.swift */,
 			);
@@ -241,6 +247,7 @@
 				7E50EF4A82BF4E320F18627A /* ActiveTaskCard.swift in Sources */,
 				68E70B630EC1FD93665FEA86 /* AuthFlowView.swift in Sources */,
 				B6316639CF13777C980F8F76 /* AuthModel.swift in Sources */,
+				07788F7737D57C8A00BDEAD5 /* BagQuantityFlow.swift in Sources */,
 				2A5F66AE591F284275A933FB /* CheckInFlowView.swift in Sources */,
 				A4C121488BC701DABAD4E311 /* CheckoutFlowView.swift in Sources */,
 				675437364DC780B3D79DC9C5 /* DrawerView.swift in Sources */,
@@ -251,6 +258,7 @@
 				75BCB322011C2F748E28CAD1 /* HelpCenterView.swift in Sources */,
 				BC7FDB2E7E8835BE9A617216 /* HomeView.swift in Sources */,
 				8B4DF6D817C424EC8E2D4CAF /* IncidentsView.swift in Sources */,
+				3D930B9FC340F28948A85104 /* LiveUpdates.swift in Sources */,
 				0C2783ECD7965475C51DE257 /* Models.swift in Sources */,
 				131DD0082BB4F57B543D0F6F /* MoverFlowView.swift in Sources */,
 				A853E6DF3C430C4AE79A1A40 /* ProfileView.swift in Sources */,

@@ -169,6 +169,7 @@ private struct MoverDashboardView: View {
     @State private var hasAnnouncedIncoming = false
     @State private var declinedIDs: Set<String> = []
     @State private var decliningJob: MoverJob?
+    @StateObject private var live = LiveUpdateCenter()
 
     private var visibleJobs: [MoverJob] {
         jobs.filter { !declinedIDs.contains($0.id) }
@@ -203,6 +204,12 @@ private struct MoverDashboardView: View {
                     VStack(alignment: .leading, spacing: 18) {
                         MoverStatusCard(isOnline: $isOnline)
                             .moverScrollTransition()
+
+                        // Realtime queue updates (only while online + on screen).
+                        if let banner = live.pendingBanner {
+                            LivePendingBanner(update: banner) { live.dismissPending() }
+                                .transition(.move(edge: .top).combined(with: .opacity))
+                        }
 
                         // MARK: Active Job
                         SectionHeader(title: "Active Job", actionTitle: activeJob != nil ? "Open" : nil) {
@@ -250,6 +257,17 @@ private struct MoverDashboardView: View {
                 .scrollIndicators(.hidden)
                 .scrollBounceBehavior(.always)
             }
+        }
+        .animation(.spring(response: 0.34, dampingFraction: 0.86), value: live.pendingBanner)
+        // Realtime queue updates run only while the agent is online AND this
+        // Pending screen is on screen; they stop the moment either changes.
+        .onAppear {
+            if isOnline { live.start(scope: .pendingList, role: .mover) }
+        }
+        .onDisappear { live.stop() }
+        .onChange(of: isOnline) { _, online in
+            if online { live.start(scope: .pendingList, role: .mover) }
+            else { live.stop(); live.dismissPending() }
         }
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)
@@ -593,6 +611,7 @@ private struct MoverActiveJobView: View {
     @State private var showsReportToast = false
     @State private var reportMessage = ""
     @State private var reportingBag: MoverScanBag?
+    @StateObject private var live = LiveUpdateCenter()
 
     init(job: MoverJob, onBack: @escaping () -> Void, onPickedUpBags: @escaping () -> Void) {
         self.job = job
@@ -649,6 +668,9 @@ private struct MoverActiveJobView: View {
                 .scrollBounceBehavior(.always)
             }
         }
+        // Live updates run only while this Active Task is on screen.
+        .onAppear { live.start(scope: .activeTask, role: .mover) }
+        .onDisappear { live.stop() }
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $reportingBag) { bag in
@@ -664,6 +686,21 @@ private struct MoverActiveJobView: View {
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(32)
             .presentationBackground(.white)
+        }
+        .sheet(item: $live.activeAlert) { alert in
+            LiveActiveAlertModal(
+                update: alert,
+                onPrimary: {
+                    live.acknowledgeActive()
+                    if alert.isTerminal { onBack() }
+                },
+                onDismiss: { live.acknowledgeActive() }
+            )
+            .presentationDetents([.height(alert.isTerminal ? 290 : 310)])
+            .presentationDragIndicator(.visible)
+            .presentationBackground(.white)
+            .presentationCornerRadius(30)
+            .interactiveDismissDisabled(alert.isTerminal)
         }
         .successToast(isPresented: $showsReportToast, message: reportMessage)
     }

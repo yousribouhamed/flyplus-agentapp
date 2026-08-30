@@ -123,6 +123,7 @@ private struct IncidentDetailView: View {
     let incident: Incident
     @State private var comment = ""
     @State private var comments: [IncidentComment]
+    @State private var previewEvidence: IncidentEvidence?
 
     init(incident: Incident) {
         self.incident = incident
@@ -145,6 +146,9 @@ private struct IncidentDetailView: View {
         .background(Theme.canvas.ignoresSafeArea())
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
+        .fullScreenCover(item: $previewEvidence) { evidence in
+            IncidentImageViewer(evidence: evidence) { previewEvidence = nil }
+        }
     }
 
     private var detailHeader: some View {
@@ -177,9 +181,6 @@ private struct IncidentDetailView: View {
                     Text(incident.location)
                         .font(Theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(Theme.muted)
-                    Label("Priority \(incident.priority)", systemImage: "flag.fill")
-                        .font(Theme.font(.caption, weight: .bold))
-                        .foregroundStyle(Theme.warning)
                 }
                 Spacer()
             }
@@ -216,8 +217,13 @@ private struct IncidentDetailView: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 12) {
                     ForEach(incident.evidence) { item in
-                        IncidentEvidenceThumb(evidence: item)
-                            .frame(width: 142, height: 116)
+                        Button {
+                            previewEvidence = item
+                        } label: {
+                            IncidentEvidenceThumb(evidence: item)
+                                .frame(width: 142, height: 116)
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.horizontal, 1)
@@ -584,6 +590,91 @@ private struct IncidentEvidenceThumb: View {
             .frame(width: proxy.size.width, height: proxy.size.height)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+    }
+}
+
+/// Full-screen evidence viewer: pinch to zoom, drag to pan, tap-to-reset.
+private struct IncidentImageViewer: View {
+    let evidence: IncidentEvidence
+    let onClose: () -> Void
+
+    @State private var scale: CGFloat = 1
+    @State private var lastScale: CGFloat = 1
+    @State private var offset: CGSize = .zero
+    @State private var lastOffset: CGSize = .zero
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+
+            imageContent
+                .scaleEffect(scale)
+                .offset(offset)
+                .gesture(
+                    SimultaneousGesture(
+                        MagnificationGesture()
+                            .onChanged { value in scale = min(max(lastScale * value, 1), 4) }
+                            .onEnded { _ in lastScale = scale; if scale <= 1 { withAnimation(.spring) { offset = .zero; lastOffset = .zero } } },
+                        DragGesture()
+                            .onChanged { value in
+                                guard scale > 1 else { return }
+                                offset = CGSize(width: lastOffset.width + value.translation.width,
+                                                height: lastOffset.height + value.translation.height)
+                            }
+                            .onEnded { _ in lastOffset = offset }
+                    )
+                )
+                .onTapGesture(count: 2) {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                        if scale > 1 { scale = 1; lastScale = 1; offset = .zero; lastOffset = .zero }
+                        else { scale = 2; lastScale = 2 }
+                    }
+                }
+
+            VStack {
+                HStack {
+                    Spacer()
+                    Button(action: onClose) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 16, weight: .black))
+                            .foregroundStyle(.white)
+                            .frame(width: 40, height: 40)
+                            .background(.ultraThinMaterial, in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                Spacer()
+                Text(evidence.title)
+                    .font(Theme.font(.subheadline, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(.ultraThinMaterial, in: Capsule())
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 28)
+        }
+    }
+
+    @ViewBuilder
+    private var imageContent: some View {
+        if let imageName = evidence.imageName,
+           let url = Bundle.main.url(forResource: imageName, withExtension: nil),
+           let image = UIImage(contentsOfFile: url.path) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+        } else {
+            ZStack {
+                LinearGradient(colors: evidence.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                Image(systemName: evidence.icon)
+                    .font(.system(size: 90, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.92))
+            }
+            .aspectRatio(1, contentMode: .fit)
+            .padding(40)
         }
     }
 }
